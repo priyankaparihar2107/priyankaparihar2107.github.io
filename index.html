@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Priyanka Parihar</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f8fb;--ink:#14213d;--mute:#526079;--blue:#2740c4;--line:#d5dbe8}
+@media(prefers-color-scheme:dark){:root{--bg:#101728;--ink:#e8ecf6;--mute:#a7b2ca;--blue:#93a6ff;--line:#2b3654;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 'Source Sans 3',sans-serif}
+main,nav{max-width:900px;margin:auto;padding:20px}
+nav{display:flex;gap:24px}a{color:var(--blue)}nav a{font-weight:600}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;line-height:1.15}
+h1{font-size:clamp(2.6rem,8vw,4.8rem);margin:0 0 16px;font-weight:800}
+h2{margin:56px 0 8px;border-bottom:3px solid var(--blue);padding-bottom:8px}
+h3{margin:24px 0 0;font-size:1.15rem}small{color:var(--mute);font-size:.95rem}p{margin:6px 0}
+.hero{display:flex;flex-wrap:wrap-reverse;gap:32px;align-items:center}.hero div{flex:1 1 320px}
+.hero img{width:260px;max-width:100%;border-radius:130px 130px 8px 8px}
+article img{max-width:100%}article{overflow-x:auto}
+button{font:inherit;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);width:100%;text-align:left;padding:16px 0;cursor:pointer}
+</style></head><body>
+<nav><a href="#home">About</a><a href="#vlogs">Vlogs</a></nav>
+<main id="home">
+<div class="hero"><div><h1>Priyanka Parihar</h1>
+<p>I’m a chemist interested in computational chemistry and machine learning, with a background in laboratory synthesis.</p>
+<p><a href="mailto:parihar.priyankasingh2@gmail.com">Email me</a></p></div><img src="photo.jpg" alt="Priyanka Parihar"></div>
+
+<h2>Research experience</h2>
+<h3>Tata Institute of Fundamental Research, Mumbai</h3><small>August to September 2026, with Prof. Malay Patra</small><p>Synthesised a Pt(II) complex and a carbohydrate-derived ligand towards more tumour-selective anticancer agents.</p>
+<h3>Chimie ParisTech, PSL</h3><small>February to July 2026, with Dr. Thijs Stuyver</small><p>Used transfer learning in Bayesian optimisation to reach target reaction yields in fewer experiments.</p>
+<h3>École Normale Supérieure, Paris</h3><small>February to July 2025, with Dr. Simone Pezzotti and Dr. Damien Laage</small><p>Studied proton transport at aqueous interfaces with machine-learning molecular dynamics.</p>
+<h3>Earlier projects</h3><p>Peptide-based Mn(II) sensor (TIFR, 2023), azo dyes (HBCSE, 2023), organic synthesis (University of Delhi, 2023) and oxazine sensors (St. Stephen’s College, 2022).</p>
+
+<h2>Publications</h2>
+<p>Chen, G., <b>Parihar, P.</b>, Fleck, M., Stuyver, T. <a href="https://doi.org/10.1039/d6dd00527f">Robust transfer learning for Bayesian optimization of chemical reactions</a>. <i>Digital Discovery</i> 2026, 5 (10), 4121–4134.</p>
+
+<h2>Education</h2>
+<p><b>Master’s in Chemistry and Life Sciences, PSL Université</b>, 2024 to 2026, with Honours</p>
+<p><b>BSc Chemistry, St. Stephen’s College, Delhi</b>, 2021 to 2024, 85%, First Class</p>
+
+<h2>Skills</h2>
+<p><b>Computational:</b> VASP, ASE, LAMMPS, BayBE, VMD, Python, Linux, machine-learning force fields, active learning.</p>
+<p><b>Laboratory:</b> organic and coordination synthesis, peptide synthesis, chromatography, NMR, mass spectrometry, UV–Vis and fluorescence spectroscopy.</p>
+
+<h2>Awards</h2>
+<p>Q-Life Scholarship (2024 to 2026), Erasmus Mundus Scholarship (2024, declined for Q-Life), Sumitomo Scholarship (2021 to 2024), Vice Chancellor Internship Scheme (2023).</p>
+
+<h2>Beyond the lab</h2>
+<p>President of Maison de l’Inde at CIUP (2025 to 2026) and General Secretary of the St. Stephen’s Students’ Union (2022 to 2024). National-level 400 m relay athlete. I enjoy chess, running, reading and dancing.</p>
+</main>
+<main id="vlogs" hidden><h1>Vlogs</h1><p>Notes on what I’m learning.</p><div id="list"></div><article id="post"></article></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const user=location.hostname.split('.')[0], repo=location.hostname;
+let loaded=false;
+async function load(){
+  try{
+    const r=await fetch(`https://api.github.com/repos/${user}/${repo}/contents/posts`);
+    if(!r.ok) throw 0;
+    const files=(await r.json()).filter(f=>f.name.toLowerCase().endsWith('.docx')).sort((a,b)=>b.name.localeCompare(a.name));
+    $('list').textContent=files.length?'':'No posts yet.';
+    files.forEach(f=>{
+      const b=document.createElement('button');
+      b.textContent=f.name.replace(/\.docx$/i,'');
+      b.onclick=async()=>{
+        $('post').textContent='Opening…';
+        try{
+          const data=await (await fetch('posts/'+encodeURIComponent(f.name))).arrayBuffer();
+          $('post').innerHTML=(await mammoth.convertToHtml({arrayBuffer:data})).value;
+          $('post').scrollIntoView();
+        }catch(e){$('post').textContent='This post could not be opened yet. Try again in a few minutes.'}
+      };
+      $('list').append(b);
+    });
+    loaded=true;
+  }catch(e){$('list').textContent='Posts appear here once the site is on GitHub Pages and the posts folder holds a Word file.'}
+}
+function show(){const v=location.hash==='#vlogs';$('home').hidden=v;$('vlogs').hidden=!v;if(v&&!loaded)load()}
+onhashchange=show;show();
+</script></body></html>
